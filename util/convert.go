@@ -52,6 +52,6 @@ func ToBsonM(data any) bson.M {
 }
 
 func SnssaiModelsToHex(snssai models.Snssai) string {
-	sst := fmt.Sprintf("%02x", snssai.Sst)
+	sst := fmt.Sprintf("%02x", snssai.GetSst())
 	return sst + snssai.GetSd()
 }

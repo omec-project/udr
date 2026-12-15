@@ -1565,7 +1565,7 @@ func HandlePolicyDataUesUeIdSmDataGet(request *httpwrapper.Request) *httpwrapper
 			if parseErr != nil {
 				logger.DataRepoLog.Warnln(parseErr)
 			} else {
-				sNssai.Sst = int32(sstValue)
+				sNssai.SetSst(int32(sstValue))
 			}
 		}
 		if sd := request.Query.Get("snssai[sd]"); sd != "" {
@@ -1632,7 +1632,7 @@ func SmDataGetProcedureSmPolicyDataResponse(
 		}
 		umData := make(map[string]models.UsageMonData)
 		for _, element := range usageMonDataArray {
-			umData[element.LimitId] = element
+			umData[element.GetLimitId()] = element
 		}
 		smPolicyDataResp.SetUmData(umData)
 	}
@@ -1714,7 +1714,7 @@ func SmDataPatchProcedureSuccessAll(
 			}
 			umData := make(map[string]models.UsageMonData)
 			for _, element := range usageMonDataArray {
-				umData[element.LimitId] = element
+				umData[element.GetLimitId()] = element
 			}
 			smPolicyData.SetUmData(umData)
 		}
@@ -3085,7 +3085,7 @@ func HandleQuerySmData(request *httpwrapper.Request) *httpwrapper.Response {
 			if parseErr != nil {
 				logger.DataRepoLog.Warnln(parseErr)
 			} else {
-				singleNssai.Sst = int32(sstValue)
+				singleNssai.SetSst(int32(sstValue))
 			}
 		}
 		if sd := request.Query.Get("single-nssai[sd]"); sd != "" {
@@ -3131,20 +3131,18 @@ func QuerySmDataProcedure(collName string, ueId string, servingPlmnId string,
 	}
 
 	for index := range typedSessionManagementSubscriptionDatas {
-		dnnConfigurations := typedSessionManagementSubscriptionDatas[index].DnnConfigurations
-		if dnnConfigurations == nil {
-			continue
-		}
-		for dnnName, dnnConfiguration := range *dnnConfigurations {
-			if dnnConfiguration.Var5gQosProfile != nil {
-				if dnnConfiguration.Var5gQosProfile.Arp.PreemptCap == "" {
-					dnnConfiguration.Var5gQosProfile.Arp.PreemptCap = models.PREEMPTIONCAPABILITY_NOT_PREEMPT
+		dnnConfigurations := typedSessionManagementSubscriptionDatas[index].GetDnnConfigurations()
+		for dnnName, dnnConfiguration := range dnnConfigurations {
+			if qosProfile, ok := dnnConfiguration.GetVar5gQosProfileOk(); ok {
+				arp, _ := qosProfile.GetArpOk()
+				if arp.GetPreemptCap() == "" {
+					arp.SetPreemptCap(models.PREEMPTIONCAPABILITY_NOT_PREEMPT)
 				}
-				if dnnConfiguration.Var5gQosProfile.Arp.PreemptVuln == "" {
-					dnnConfiguration.Var5gQosProfile.Arp.PreemptVuln = models.PREEMPTIONVULNERABILITY_NOT_PREEMPTABLE
+				if arp.GetPreemptVuln() == "" {
+					arp.SetPreemptVuln(models.PREEMPTIONVULNERABILITY_NOT_PREEMPTABLE)
 				}
 			}
-			(*dnnConfigurations)[dnnName] = dnnConfiguration
+			dnnConfigurations[dnnName] = dnnConfiguration
 		}
 	}
 
