@@ -81,7 +81,7 @@ func TestConcurrentEeSubscriptionPostsOverOneUeIdKeepIdsDistinct(t *testing.T) {
 	var wg sync.WaitGroup
 	locations := make([]string, requests)
 	codes := make([]int, requests)
-	for i := 0; i < requests; i++ {
+	for i := range requests {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
@@ -126,9 +126,9 @@ func TestConcurrentEeSubscriptionPostsAcrossUeIdsDoNotLoseEntries(t *testing.T) 
 	const perUe = 16
 
 	var wg sync.WaitGroup
-	for u := 0; u < ueCount; u++ {
+	for u := range ueCount {
 		ueId := fmt.Sprintf("imsi-20893010002%04d", u)
-		for i := 0; i < perUe; i++ {
+		for range perUe {
 			wg.Add(1)
 			go func(ueId string) {
 				defer wg.Done()
@@ -141,7 +141,7 @@ func TestConcurrentEeSubscriptionPostsAcrossUeIdsDoNotLoseEntries(t *testing.T) 
 	wg.Wait()
 
 	udrSelf := udr_context.UDR_Self()
-	for u := 0; u < ueCount; u++ {
+	for u := range ueCount {
 		ueId := fmt.Sprintf("imsi-20893010002%04d", u)
 		value, ok := udrSelf.UESubsCollection.Load(ueId)
 		if !ok {

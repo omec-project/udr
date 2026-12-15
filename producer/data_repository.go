@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net/http"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -624,11 +625,8 @@ func filterDataByString(filterName string, filterValues []string,
 	}
 	var matchedDatas []map[string]any
 	for _, data := range datas {
-		for _, v := range filterValues {
-			if data[filterName].(string) == v {
-				matchedDatas = append(matchedDatas, data)
-				break
-			}
+		if slices.Contains(filterValues, data[filterName].(string)) {
+			matchedDatas = append(matchedDatas, data)
 		}
 	}
 	return matchedDatas
